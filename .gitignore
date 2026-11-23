@@ -1,0 +1,28 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Conservar .terraform.lock.hcl y los tfvars de ejemplo sin secretos.
+
+# Entorno local y credenciales
+.env
+.env.*
+!.env.example
+.localstack/
+
+# Instalador de AWS CLI descargado para el entorno dev
+/environments/dev/aws/
+/environments/dev/awscliv2.zip
+
+# Metadatos de descarga de Windows
+*Zone.Identifier
