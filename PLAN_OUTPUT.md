@@ -1,26 +1,61 @@
-# Evidencia del despliegue · Pulso
+[nayla@DESKTOP-7NFCGK1 dev]$ cd ~/ingenieria-datos-coderhouse/pre-entrega-1/environments/dev
+tflocal fmt ../../modules/identity/main.tf
+tflocal validate
+tflocal plan -no-color -out=dev.tfplan
+============================================================================
+  WARNING: 'tflocal' is deprecated. Use 'lstk terraform' instead.
+============================================================================
 
-El entorno `dev` se probó con Terraform 1.15.9 y un LocalStack temporal en el puerto `14566`. Se usó la configuración original de Terraform. El endpoint temporal se pasó por parámetros de ejecución para aislar la prueba del LocalStack de `pre-entrega-1`.
+  'tflocal' no longer receives updates.
 
-El plan y el despliegue registraron **23 recursos agregados**. El estado remoto usa `use_lockfile` y S3 reportó cifrado `AES256`.
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
 
-## Validación
+  Switch your scripts and CI workflows to 'lstk terraform':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
 
-```bash
-terraform validate -no-color
-```
+============================================================================
 
-```text
+Continuing with 'tflocal'...
+
+============================================================================
+  WARNING: 'tflocal' is deprecated. Use 'lstk terraform' instead.
+============================================================================
+
+  'tflocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk terraform':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'tflocal'...
+
 Success! The configuration is valid.
-```
 
-## Plan
+============================================================================
+  WARNING: 'tflocal' is deprecated. Use 'lstk terraform' instead.
+============================================================================
 
-```bash
-terraform plan -input=false -no-color -out=dev.tfplan
-```
+  'tflocal' no longer receives updates.
 
-```text
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk terraform':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'tflocal'...
+
+
+Warning: Deprecated Parameter
+
+The parameter "dynamodb_table" is deprecated. Use parameter "use_lockfile" instead.
 module.identity.data.aws_iam_policy_document.procesamiento_trust: Reading...
 module.identity.data.aws_caller_identity.current: Reading...
 module.identity.data.aws_iam_policy_document.procesamiento_trust: Read complete after 0s [id=1237821689]
@@ -28,8 +63,8 @@ module.identity.data.aws_caller_identity.current: Read complete after 0s [id=000
 module.identity.data.aws_iam_policy_document.auditoria_trust: Reading...
 module.identity.data.aws_iam_policy_document.auditoria_trust: Read complete after 0s [id=2705921516]
 
-Terraform used the selected providers to generate the following execution
-plan. Resource actions are indicated with the following symbols:
+Terraform used the selected providers to generate the following execution plan. Resource
+actions are indicated with the following symbols:
   + create
  <= read (data resources)
 
@@ -296,6 +331,45 @@ Terraform will perform the following actions:
         }
     }
 
+  # module.identity.data.aws_iam_policy_document.auditoria will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "auditoria" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "iam:GetRole",
+              + "iam:ListAttachedRolePolicies",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "ConsultarRolProcesamiento"
+        }
+      + statement {
+          + actions   = [
+              + "iam:GetPolicy",
+              + "iam:GetPolicyVersion",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "ConsultarPoliticaProcesamiento"
+        }
+      + statement {
+          + actions   = [
+              + "s3:GetBucketPublicAccessBlock",
+              + "s3:GetEncryptionConfiguration",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "ConsultarConfiguracionBucket"
+        }
+    }
+
   # module.identity.data.aws_iam_policy_document.procesamiento_s3 will be read during apply
   # (config refers to values not yet known)
  <= data "aws_iam_policy_document" "procesamiento_s3" {
@@ -329,6 +403,26 @@ Terraform will perform the following actions:
               + (known after apply),
             ]
           + sid       = "LeerEscribirPrefijo"
+        }
+    }
+
+  # module.identity.aws_iam_policy.auditoria will be created
+  + resource "aws_iam_policy" "auditoria" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + description      = "Consulta de configuracion del rol de procesamiento y su bucket"
+      + id               = (known after apply)
+      + name             = "pulso-dev-auditoria"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = (known after apply)
+      + policy_id        = (known after apply)
+      + tags_all         = {
+          + "CostCenter"  = "CC-1042"
+          + "Environment" = "dev"
+          + "ManagedBy"   = "terraform"
+          + "Owner"       = "equipo-data-eng"
+          + "Project"     = "pulso-plataforma-datos"
         }
     }
 
@@ -432,7 +526,7 @@ Terraform will perform the following actions:
   # module.identity.aws_iam_role_policy_attachment.auditoria will be created
   + resource "aws_iam_role_policy_attachment" "auditoria" {
       + id         = (known after apply)
-      + policy_arn = "arn:aws:iam::aws:policy/SecurityAudit"
+      + policy_arn = (known after apply)
       + role       = "pulso-dev-rol-auditoria"
     }
 
@@ -620,7 +714,7 @@ Terraform will perform the following actions:
       + subnet_configuration (known after apply)
     }
 
-Plan: 23 to add, 0 to change, 0 to destroy.
+Plan: 24 to add, 0 to change, 0 to destroy.
 
 Changes to Outputs:
   + auditoria_role_arn     = (known after apply)
@@ -636,65 +730,88 @@ Changes to Outputs:
   + procesamiento_role_arn = (known after apply)
   + s3_endpoint_id         = (known after apply)
   + vpc_id                 = (known after apply)
-```
 
-## Despliegue
+───────────────────────────────────────────────────────────────────────────────────────────
 
-```bash
-terraform apply -input=false -no-color dev.tfplan
-```
+Saved the plan to: dev.tfplan
 
-```text
+To perform exactly these actions, run the following command to apply:
+    terraform apply "dev.tfplan"
+[nayla@DESKTOP-7NFCGK1 dev]$ tflocal apply -no-color dev.tfplan
+============================================================================
+  WARNING: 'tflocal' is deprecated. Use 'lstk terraform' instead.
+============================================================================
+
+  'tflocal' no longer receives updates.
+
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
+
+  Switch your scripts and CI workflows to 'lstk terraform':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'tflocal'...
+
+
+Warning: Deprecated Parameter
+
+The parameter "dynamodb_table" is deprecated. Use parameter "use_lockfile" instead.
 module.identity.aws_iam_role.auditoria: Creating...
-module.identity.aws_iam_role.procesamiento: Creating...
 module.network.aws_vpc.this: Creating...
-module.data_lake.aws_s3_bucket.data_lake["bronze"]: Creating...
+module.identity.aws_iam_role.procesamiento: Creating...
 module.data_lake.aws_s3_bucket.data_lake["gold"]: Creating...
+module.data_lake.aws_s3_bucket.data_lake["bronze"]: Creating...
 module.data_lake.aws_s3_bucket.data_lake["silver"]: Creating...
-module.data_lake.aws_s3_bucket.data_lake["bronze"]: Creation complete after 1s [id=pulso-dev-bronze]
-module.data_lake.aws_s3_bucket.data_lake["silver"]: Creation complete after 1s [id=pulso-dev-silver]
-module.data_lake.aws_s3_bucket.data_lake["gold"]: Creation complete after 1s [id=pulso-dev-gold]
-module.data_lake.aws_s3_bucket_versioning.versioning["bronze"]: Creating...
-module.data_lake.aws_s3_bucket_public_access_block.security["bronze"]: Creating...
-module.data_lake.aws_s3_bucket_versioning.versioning["silver"]: Creating...
-module.data_lake.aws_s3_bucket_public_access_block.security["gold"]: Creating...
+module.data_lake.aws_s3_bucket.data_lake["bronze"]: Creation complete after 0s [id=pulso-dev-bronze]
+module.data_lake.aws_s3_bucket.data_lake["gold"]: Creation complete after 0s [id=pulso-dev-gold]
+module.data_lake.aws_s3_bucket.data_lake["silver"]: Creation complete after 0s [id=pulso-dev-silver]
+module.identity.aws_iam_role.auditoria: Creation complete after 0s [id=pulso-dev-rol-auditoria]
 module.data_lake.aws_s3_bucket_public_access_block.security["silver"]: Creating...
+module.data_lake.aws_s3_bucket_versioning.versioning["bronze"]: Creating...
+module.data_lake.aws_s3_bucket_public_access_block.security["gold"]: Creating...
+module.data_lake.aws_s3_bucket_public_access_block.security["bronze"]: Creating...
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.sse["gold"]: Creating...
+module.data_lake.aws_s3_bucket_versioning.versioning["silver"]: Creating...
 module.data_lake.aws_s3_bucket_server_side_encryption_configuration.sse["bronze"]: Creating...
 module.data_lake.aws_s3_bucket_server_side_encryption_configuration.sse["silver"]: Creating...
-module.identity.aws_iam_role.auditoria: Creation complete after 1s [id=pulso-dev-rol-auditoria]
-module.identity.aws_iam_role.procesamiento: Creation complete after 1s [id=pulso-dev-rol-procesamiento]
-module.data_lake.aws_s3_bucket_server_side_encryption_configuration.sse["gold"]: Creating...
-module.identity.aws_iam_role_policy_attachment.auditoria: Creating...
-module.data_lake.aws_s3_bucket_public_access_block.security["bronze"]: Creation complete after 0s [id=pulso-dev-bronze]
-module.data_lake.aws_s3_bucket_public_access_block.security["silver"]: Creation complete after 0s [id=pulso-dev-silver]
-module.data_lake.aws_s3_bucket_server_side_encryption_configuration.sse["bronze"]: Creation complete after 0s [id=pulso-dev-bronze]
+module.identity.aws_iam_role.procesamiento: Creation complete after 0s [id=pulso-dev-rol-procesamiento]
 module.identity.data.aws_iam_policy_document.procesamiento_s3: Reading...
 module.identity.data.aws_iam_policy_document.procesamiento_s3: Read complete after 0s [id=3601482500]
-module.data_lake.aws_s3_bucket_server_side_encryption_configuration.sse["silver"]: Creation complete after 0s [id=pulso-dev-silver]
-module.data_lake.aws_s3_bucket_public_access_block.security["gold"]: Creation complete after 0s [id=pulso-dev-gold]
 module.identity.aws_iam_policy.procesamiento_s3: Creating...
-module.identity.aws_iam_role_policy_attachment.auditoria: Creation complete after 0s [id=pulso-dev-rol-auditoria/arn:aws:iam::aws:policy/SecurityAudit]
+module.data_lake.aws_s3_bucket_public_access_block.security["silver"]: Creation complete after 0s [id=pulso-dev-silver]
+module.data_lake.aws_s3_bucket_public_access_block.security["gold"]: Creation complete after 0s [id=pulso-dev-gold]
+module.data_lake.aws_s3_bucket_public_access_block.security["bronze"]: Creation complete after 0s [id=pulso-dev-bronze]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.sse["bronze"]: Creation complete after 0s [id=pulso-dev-bronze]
 module.data_lake.aws_s3_bucket_server_side_encryption_configuration.sse["gold"]: Creation complete after 0s [id=pulso-dev-gold]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.sse["silver"]: Creation complete after 0s [id=pulso-dev-silver]
 module.identity.aws_iam_policy.procesamiento_s3: Creation complete after 0s [id=arn:aws:iam::000000000000:policy/pulso-dev-procesamiento-s3]
+module.identity.data.aws_iam_policy_document.auditoria: Reading...
 module.identity.aws_iam_role_policy_attachment.procesamiento_s3: Creating...
+module.identity.data.aws_iam_policy_document.auditoria: Read complete after 0s [id=296578623]
+module.identity.aws_iam_policy.auditoria: Creating...
 module.identity.aws_iam_role_policy_attachment.procesamiento_s3: Creation complete after 0s [id=pulso-dev-rol-procesamiento/arn:aws:iam::000000000000:policy/pulso-dev-procesamiento-s3]
-module.network.aws_vpc.this: Creation complete after 1s [id=vpc-7c8ccf1f72f26a186]
+module.identity.aws_iam_policy.auditoria: Creation complete after 0s [id=arn:aws:iam::000000000000:policy/pulso-dev-auditoria]
+module.identity.aws_iam_role_policy_attachment.auditoria: Creating...
+module.identity.aws_iam_role_policy_attachment.auditoria: Creation complete after 0s [id=pulso-dev-rol-auditoria/arn:aws:iam::000000000000:policy/pulso-dev-auditoria]
+module.network.aws_vpc.this: Creation complete after 1s [id=vpc-e098194061d140cf7]
 module.network.aws_route_table.private: Creating...
 module.network.aws_subnet.private["us-east-1b"]: Creating...
 module.network.aws_subnet.private["us-east-1a"]: Creating...
-module.network.aws_subnet.private["us-east-1b"]: Creation complete after 0s [id=subnet-1b8d677076a42ddd7]
-module.network.aws_subnet.private["us-east-1a"]: Creation complete after 0s [id=subnet-6bdfffee2649549ac]
-module.network.aws_route_table.private: Creation complete after 1s [id=rtb-140ff2a2b35a15290]
+module.network.aws_subnet.private["us-east-1b"]: Creation complete after 0s [id=subnet-53cdf1585419a651b]
+module.network.aws_subnet.private["us-east-1a"]: Creation complete after 0s [id=subnet-781ed8cd746f017cb]
+module.network.aws_route_table.private: Creation complete after 0s [id=rtb-6d39641b1215c2528]
 module.network.aws_route_table_association.private["us-east-1a"]: Creating...
 module.network.aws_route_table_association.private["us-east-1b"]: Creating...
 module.network.aws_vpc_endpoint.s3: Creating...
-module.network.aws_route_table_association.private["us-east-1a"]: Creation complete after 0s [id=rtbassoc-a86809ee973a41c3d]
-module.network.aws_route_table_association.private["us-east-1b"]: Creation complete after 0s [id=rtbassoc-30b5a5c9444d5c922]
-module.data_lake.aws_s3_bucket_versioning.versioning["silver"]: Creation complete after 1s [id=pulso-dev-silver]
+module.network.aws_route_table_association.private["us-east-1b"]: Creation complete after 0s [id=rtbassoc-86f5c781e07c92188]
+module.network.aws_route_table_association.private["us-east-1a"]: Creation complete after 0s [id=rtbassoc-24b0d27b0c8462f91]
 module.data_lake.aws_s3_bucket_versioning.versioning["bronze"]: Creation complete after 1s [id=pulso-dev-bronze]
-module.network.aws_vpc_endpoint.s3: Creation complete after 5s [id=vpce-6a03ecad9cb24c60c]
+module.data_lake.aws_s3_bucket_versioning.versioning["silver"]: Creation complete after 1s [id=pulso-dev-silver]
+module.network.aws_vpc_endpoint.s3: Creation complete after 5s [id=vpce-1872c47284e29c13f]
 
-Apply complete! Resources: 23 added, 0 changed, 0 destroyed.
+Apply complete! Resources: 24 added, 0 changed, 0 destroyed.
 
 Outputs:
 
@@ -705,21 +822,29 @@ bucket_arns = {
   "silver" = "arn:aws:s3:::pulso-dev-silver"
 }
 private_subnet_ids = {
-  "us-east-1a" = "subnet-6bdfffee2649549ac"
-  "us-east-1b" = "subnet-1b8d677076a42ddd7"
+  "us-east-1a" = "subnet-781ed8cd746f017cb"
+  "us-east-1b" = "subnet-53cdf1585419a651b"
 }
 procesamiento_role_arn = "arn:aws:iam::000000000000:role/pulso-dev-rol-procesamiento"
-s3_endpoint_id = "vpce-6a03ecad9cb24c60c"
-vpc_id = "vpc-7c8ccf1f72f26a186"
-```
+s3_endpoint_id = "vpce-1872c47284e29c13f"
+vpc_id = "vpc-e098194061d140cf7"
+[nayla@DESKTOP-7NFCGK1 dev]$ tflocal output
+============================================================================
+  WARNING: 'tflocal' is deprecated. Use 'lstk terraform' instead.
+============================================================================
 
-## Outputs
+  'tflocal' no longer receives updates.
 
-```bash
-terraform output -no-color
-```
+  Get started with 'lstk', the new LocalStack CLI:
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/
 
-```text
+  Switch your scripts and CI workflows to 'lstk terraform':
+  https://docs.localstack.cloud/aws/developer-tools/running-localstack/lstk/migration/#infrastructure-as-code
+
+============================================================================
+
+Continuing with 'tflocal'...
+
 auditoria_role_arn = "arn:aws:iam::000000000000:role/pulso-dev-rol-auditoria"
 bucket_arns = {
   "bronze" = "arn:aws:s3:::pulso-dev-bronze"
@@ -727,32 +852,31 @@ bucket_arns = {
   "silver" = "arn:aws:s3:::pulso-dev-silver"
 }
 private_subnet_ids = {
-  "us-east-1a" = "subnet-6bdfffee2649549ac"
-  "us-east-1b" = "subnet-1b8d677076a42ddd7"
+  "us-east-1a" = "subnet-781ed8cd746f017cb"
+  "us-east-1b" = "subnet-53cdf1585419a651b"
 }
 procesamiento_role_arn = "arn:aws:iam::000000000000:role/pulso-dev-rol-procesamiento"
-s3_endpoint_id = "vpce-6a03ecad9cb24c60c"
-vpc_id = "vpc-7c8ccf1f72f26a186"
-```
-
-## Gateway Endpoint de S3
-
-```bash
-aws --endpoint-url=http://localhost:14566 ec2 describe-vpc-endpoints --vpc-endpoint-ids vpce-6a03ecad9cb24c60c --output json
-```
-
-```json
+s3_endpoint_id = "vpce-1872c47284e29c13f"
+vpc_id = "vpc-e098194061d140cf7"
+╷
+│ Warning: Deprecated Parameter
+│
+│ The parameter "dynamodb_table" is deprecated. Use parameter "use_lockfile" instead.
+╵
+[nayla@DESKTOP-7NFCGK1 dev]$ AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test \
+  aws --endpoint-url=http://localhost:4566 --region us-east-1 \
+    ec2 describe-vpc-endpoints
 {
     "VpcEndpoints": [
         {
-            "VpcEndpointId": "vpce-6a03ecad9cb24c60c",
+            "VpcEndpointId": "vpce-1872c47284e29c13f",
             "VpcEndpointType": "Gateway",
-            "VpcId": "vpc-7c8ccf1f72f26a186",
+            "VpcId": "vpc-e098194061d140cf7",
             "ServiceName": "com.amazonaws.us-east-1.s3",
             "State": "available",
             "PolicyDocument": "{\"Statement\": [{\"Effect\": \"Allow\", \"Principal\": \"*\", \"Action\": \"*\", \"Resource\": \"*\"}]}",
             "RouteTableIds": [
-                "rtb-140ff2a2b35a15290"
+                "rtb-6d39641b1215c2528"
             ],
             "SubnetIds": [],
             "Groups": [],
@@ -764,48 +888,13 @@ aws --endpoint-url=http://localhost:14566 ec2 describe-vpc-endpoints --vpc-endpo
             "RequesterManaged": false,
             "NetworkInterfaceIds": [],
             "DnsEntries": [],
-            "CreationTimestamp": "2026-11-23T19:55:42+00:00",
+            "CreationTimestamp": "2026-11-23T19:38:31+00:00",
             "Tags": [
                 {
-                    "Key": "Name",
-                    "Value": "pulso-dev-vpce-s3"
+                    "Key": "Project",
+                    "Value": "pulso-plataforma-datos"
                 },
                 {
                     "Key": "CostCenter",
                     "Value": "CC-1042"
-                },
-                {
-                    "Key": "Environment",
-                    "Value": "dev"
-                },
-                {
-                    "Key": "ManagedBy",
-                    "Value": "terraform"
-                },
-                {
-                    "Key": "Owner",
-                    "Value": "equipo-data-eng"
-                },
-                {
-                    "Key": "Project",
-                    "Value": "pulso-plataforma-datos"
-                }
-            ],
-            "OwnerId": "000000000000"
-        }
-    ]
-}
-```
-
-## Cifrado del estado remoto
-
-```bash
-aws --endpoint-url=http://localhost:14566 s3api head-object --bucket pulso-tfstate-dev --key dev/plataforma/terraform.tfstate --query '{ServerSideEncryption:ServerSideEncryption}'
-```
-
-```json
-{
-    "ServerSideEncryption": "AES256"
-}
-```
-
+[nayla@DESKTOP-7NFCGK1 dev]$
