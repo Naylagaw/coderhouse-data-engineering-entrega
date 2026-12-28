@@ -24,3 +24,12 @@ module "identity" {
   data_bucket_arn = module.data_lake.bucket_arns["silver"]
   allowed_prefix  = "eventos/"
 }
+
+# Ingesta: el stream entrega en la capa bronze a través de Firehose.
+module "kinesis" {
+  source               = "../../modules/kinesis"
+  name_prefix          = local.name_prefix
+  region               = var.region
+  bucket_arn           = module.data_lake.bucket_arns["bronze"]
+  ingest_mb_per_second = 2
+}

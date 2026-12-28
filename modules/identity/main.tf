@@ -60,6 +60,35 @@ data "aws_iam_policy_document" "auditoria_trust" {
   }
 }
 
+data "aws_iam_policy_document" "auditoria" {
+  statement {
+    sid       = "ConsultarRolProcesamiento"
+    actions   = ["iam:GetRole", "iam:ListAttachedRolePolicies"]
+    resources = [aws_iam_role.procesamiento.arn]
+  }
+
+  statement {
+    sid       = "ConsultarPoliticaProcesamiento"
+    actions   = ["iam:GetPolicy", "iam:GetPolicyVersion"]
+    resources = [aws_iam_policy.procesamiento_s3.arn]
+  }
+
+  statement {
+    sid = "ConsultarConfiguracionBucket"
+    actions = [
+      "s3:GetEncryptionConfiguration",
+      "s3:GetBucketPublicAccessBlock",
+    ]
+    resources = [var.data_bucket_arn]
+  }
+}
+
+resource "aws_iam_policy" "auditoria" {
+  name        = "${var.name_prefix}-auditoria"
+  description = "Consulta de configuracion del rol de procesamiento y su bucket"
+  policy      = data.aws_iam_policy_document.auditoria.json
+}
+
 resource "aws_iam_role" "auditoria" {
   name               = "${var.name_prefix}-rol-auditoria"
   assume_role_policy = data.aws_iam_policy_document.auditoria_trust.json
@@ -68,5 +97,5 @@ resource "aws_iam_role" "auditoria" {
 
 resource "aws_iam_role_policy_attachment" "auditoria" {
   role       = aws_iam_role.auditoria.name
-  policy_arn = "arn:aws:iam::aws:policy/SecurityAudit"
+  policy_arn = aws_iam_policy.auditoria.arn
 }

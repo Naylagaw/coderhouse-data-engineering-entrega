@@ -2,27 +2,18 @@
 .terraform/
 *.tfstate
 *.tfstate.*
-*.tfplan
 crash.log
 crash.*.log
+*.tfplan
 override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
 .terraformrc
 terraform.rc
-
-# Conservar .terraform.lock.hcl y los tfvars de ejemplo sin secretos.
-
-# Entorno local y credenciales
-.env
-.env.*
-!.env.example
+# NO ignorar .terraform.lock.hcl: va al repo
+# Si tus tfvars tienen secretos, ignoralos y versioná un *.tfvars.example
 .localstack/
 
-# Instalador de AWS CLI descargado para el entorno dev
-/environments/dev/aws/
-/environments/dev/awscliv2.zip
-
-# Metadatos de descarga de Windows
-*Zone.Identifier
+.venv/
+__pycache__/
