@@ -4,3 +4,6 @@ output "s3_endpoint_id" { value = module.network.s3_endpoint_id }
 output "bucket_arns" { value = module.data_lake.bucket_arns }
 output "procesamiento_role_arn" { value = module.identity.procesamiento_role_arn }
 output "auditoria_role_arn" { value = module.identity.auditoria_role_arn }
+output "kinesis_stream_name" { value = module.kinesis.stream_name }
+output "kinesis_shard_count" { value = module.kinesis.shard_count }
+output "firehose_name" { value = module.kinesis.firehose_name }
